@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TopUpKu — Game Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#080d1c;color:#f6f7fb}
+header{background:linear-gradient(135deg,#121a35,#20134b);padding:18px;position:sticky;top:0;z-index:10;border-bottom:1px solid #2b3557}
+.nav{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:900}.brand span{color:#8b6cff}.tag{color:#aeb8d5;font-size:12px}
+main{max-width:1050px;margin:auto;padding:22px}.hero{padding:28px;border-radius:22px;background:linear-gradient(135deg,#181f3d,#281656);margin-bottom:18px}.hero h1{margin:0 0 8px;font-size:32px}.hero p{margin:0;color:#c5cbe0}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:#11182d;border:1px solid #293451;border-radius:18px;padding:18px;box-shadow:0 8px 30px #0003}
+h2{font-size:18px;margin:0 0 14px}.games,.products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.game,.product{border:1px solid #303b5d;background:#0d1427;color:white;border-radius:14px;padding:14px;cursor:pointer;text-align:left}.game.active,.product.active{border-color:#8b6cff;background:#211a48}.icon{font-size:24px;display:block;margin-bottom:7px}.muted{color:#9da8c5;font-size:12px}
+label{display:block;color:#c9d0e3;margin:14px 0 7px;font-size:13px}input,select{width:100%;padding:13px;border:1px solid #34415f;border-radius:11px;background:#0a1122;color:white;outline:none}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;margin-top:16px;background:#8b6cff;color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#252f4c}.row{display:flex;justify-content:space-between;margin:9px 0;color:#b9c2d9}.total{font-size:19px;font-weight:900;color:white;border-top:1px solid #303a55;padding-top:12px;margin-top:12px}
+#admin{display:none}.orders{overflow:auto}.order{padding:12px;border:1px solid #2d3855;border-radius:12px;margin-top:9px;background:#0c1325}.status{color:#8ff0ba}
+.notice{font-size:12px;color:#9faaca;margin-top:12px;line-height:1.5}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.games,.products{grid-template-columns:1fr 1fr}.hero h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">⚡ TopUp<span>Ku</span></div><div class="tag">GAME STORE • DEMO</div></div></header>
+<main>
+<section class="hero"><h1>Top up game favoritmu 🎮</h1><p>Free Fire • Mobile Legends • PUBG Mobile</p></section>
+
+<div class="grid">
+<section class="card">
+<h2>1. Pilih Game</h2>
+<div class="games">
+<button class="game active" data-game="Free Fire">🔥 <b>Free Fire</b><br><span class="muted">Diamond</span></button>
+<button class="game" data-game="Mobile Legends">⚔️ <b>Mobile Legends</b><br><span class="muted">Diamond</span></button>
+<button class="game" data-game="PUBG Mobile">🔫 <b>PUBG Mobile</b><br><span class="muted">UC</span></button>
+</div>
+<label>ID Game</label><input id="uid" placeholder="Masukkan User ID">
+<label>Server (jika diperlukan)</label><input id="server" placeholder="Contoh: 1234">
+<h2 style="margin-top:22px">2. Pilih Nominal</h2>
+<div class="products">
+<button class="product active" data-name="10 Diamond" data-price="2000">10 Diamond<br><span class="muted">Rp2.000</span></button>
+<button class="product" data-name="50 Diamond" data-price="9000">50 Diamond<br><span class="muted">Rp9.000</span></button>
+<button class="product" data-name="100 Diamond" data-price="17000">100 Diamond<br><span class="muted">Rp17.000</span></button>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Checkout</h2>
+<label>Metode Pembayaran</label>
+<select id="payment"><option>QRIS</option><option>DANA</option><option>GoPay</option><option>OVO</option></select>
+<div class="row"><span>Game</span><b id="sGame">Free Fire</b></div>
+<div class="row"><span>Produk</span><b id="sProduct">10 Diamond</b></div>
+<div class="row total"><span>Total</span><b id="sPrice">Rp2.000</b></div>
+<button class="btn" onclick="createOrder()">Buat Pesanan</button>
+<button class="btn secondary" onclick="showAdmin()">Lihat Admin Demo</button>
+<p class="notice">⚠️ Demo saja: belum terhubung ke payment gateway atau API top-up. Jangan memasukkan data pembayaran asli.</p>
+</section>
+</div>
+
+<section id="admin" class="card" style="margin-top:18px">
+<h2>📋 Admin — Pesanan Demo</h2><div class="orders" id="orders"></div>
+</section>
+</main>
+
+<script>
+let game="Free Fire", product="10 Diamond", price=2000, orders=[];
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+document.querySelectorAll(".game").forEach(b=>b.onclick=()=>{document.querySelectorAll(".game").forEach(x=>x.classList.remove("active"));b.classList.add("active");game=b.dataset.game;sync()});
+document.querySelectorAll(".product").forEach(b=>b.onclick=()=>{document.querySelectorAll(".product").forEach(x=>x.classList.remove("active"));b.classList.add("active");product=b.dataset.name;price=+b.dataset.price;sync()});
+function sync(){sGame.textContent=game;sProduct.textContent=product;sPrice.textContent=rupiah(price)}
+function createOrder(){
+ const uid=document.getElementById("uid").value.trim();
+ if(!uid){alert("Masukkan ID game dulu!");return}
+ const o={id:"TPK"+Date.now().toString().slice(-6),game,uid,server:document.getElementById("server").value.trim()||"-",product,price,payment:document.getElementById("payment").value,status:"Menunggu pembayaran"};
+ orders.unshift(o);render();document.getElementById("admin").style.display="block";document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+}
+function render(){
+ const box=document.getElementById("orders");
+ box.innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.id}</b> — <span class="status">${o.status}</span><br>${o.game} • ${o.product}<br>ID: ${o.uid} • Server: ${o.server}<br>${rupiah(o.price)} • ${o.payment}</div>`).join(""):"Belum ada pesanan.";
+}
+function showAdmin(){document.getElementById("admin").style.display="block";render();document.getElementById("admin").scrollIntoView({behavior:"smooth"})}
+</script>
+</body>
+</html>
